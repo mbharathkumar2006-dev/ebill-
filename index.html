@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174d3b">
+  <title>eBill | Electricity Billing Portal</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="app.js?v=11"></script>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" data-action="navigate" data-page="overview" aria-label="eBill overview">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span><strong>eBill</strong><small data-i18n="tagline">Smart Electricity Billing &amp; Management</small></span>
+      </a>
+      <div class="nav-caption" data-i18n="workspace">WORKSPACE</div>
+      <nav class="side-nav" id="side-nav"></nav>
+      <div class="sidebar-bottom">
+        <div class="nav-caption" data-i18n="account">ACCOUNT</div>
+        <nav class="side-nav" id="bottom-nav"></nav>
+        <div class="sidebar-note">
+          <span class="online-dot"></span>
+          <span><strong id="sidebar-state-title">No account linked</strong><small id="sidebar-state-detail">Sign in to load account details</small></span>
+        </div>
+      </div>
+    </aside>
+    <button class="sidebar-scrim" id="sidebar-scrim" data-action="close-sidebar" aria-label="Close navigation"></button>
+
+    <section class="main-shell">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" data-action="toggle-sidebar" aria-label="Open navigation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
+          <input id="global-search" type="search" data-i18n-placeholder="search" placeholder="Search bills, payments..." autocomplete="off">
+          <kbd>Ctrl K</kbd>
+        </label>
+        <div class="topbar-actions">
+          <button class="icon-button notification-button" data-action="notifications" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i>
+          </button>
+          <span class="topbar-divider"></span>
+          <label class="language-picker">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+            <select id="language-select" aria-label="Language">
+              <option value="en">English</option>
+              <option value="kn">ಕನ್ನಡ</option>
+            </select>
+          </label>
+          <span class="topbar-divider profile-divider"></span>
+          <button class="user-menu" data-action="open-auth">
+            <span class="avatar" id="top-avatar">RK</span>
+            <span class="user-menu-copy"><strong id="top-name">—</strong><small id="top-account-type">—</small></span>
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+          </button>
+        </div>
+      </header>
+      <main class="content" id="content" tabindex="-1"></main>
+      <footer class="footer"><span data-i18n="footerText">eBill customer portal · Demonstration interface</span><span>© 2025 eBill</span></footer>
+    </section>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+</body>
+</html>
