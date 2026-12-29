@@ -40,7 +40,18 @@ def create_app():
             and parsed_origin.port is not None
             and (5500 <= parsed_origin.port <= 5599 or parsed_origin.port == 8080)
         )
-        if origin and (origin.rstrip("/") in allowed_origins or is_local_frontend):
+        is_vercel_frontend = (
+            parsed_origin is not None
+            and parsed_origin.scheme == "https"
+            and parsed_origin.hostname is not None
+            and (parsed_origin.hostname == "ebill-seven.vercel.app"
+                 or parsed_origin.hostname.endswith(".vercel.app"))
+        )
+        if origin and (
+            origin.rstrip("/") in allowed_origins
+            or is_local_frontend
+            or is_vercel_frontend
+        ):
             response.headers["Access-Control-Allow-Origin"] = origin
             response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
             response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
