@@ -9,6 +9,7 @@ import ssl
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+from urllib import request as urllib_request
 from email.message import EmailMessage
 from functools import wraps
 from pathlib import Path
@@ -114,6 +115,35 @@ def _smtp_settings():
 
 
 def _send_otp_email(settings, email, code, purpose):
+    if isinstance(settings, tuple) and settings[0] == "resend":
+        _provider, api_key, sender = settings
+        action = "create your eBill account" if purpose == "register" else "sign in to eBill"
+        payload = json.dumps({
+            "from": sender,
+            "to": [email],
+            "subject": "Your eBill verification code",
+            "text": (
+                f"Your verification code to {action} is {code}.\n\n"
+                "This code expires in 10 minutes. If you did not request it, you can ignore this email."
+            ),
+        }).encode("utf-8")
+        http_request = urllib_request.Request(
+            "https://api.resend.com/emails",
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urllib_request.urlopen(http_request, timeout=10) as response:
+                if response.status not in (200, 201, 202):
+                    raise RuntimeError(f"Resend returned HTTP {response.status}")
+        except Exception as error:
+            raise RuntimeError("Resend email delivery failed") from error
+        return
+
     host, port, sender, username, password, use_ssl, use_starttls = settings
     message = EmailMessage()
     message["Subject"] = "Your eBill verification code"
@@ -144,11 +174,19 @@ def _mask_email(email):
 
 
 def _issue_otp_challenge(email, purpose, payload, deliver=True):
-    try:
-        smtp = _smtp_settings()
-    except (RuntimeError, ValueError) as error:
-        current_app.logger.error("Email OTP configuration error: %s", error)
-        return jsonify({"error": "Email OTP is unavailable; check the server SMTP configuration."}), 503
+    resend_api_key = os.getenv("RESEND_API_KEY", "").strip()
+    if resend_api_key:
+        sender = os.getenv("RESEND_FROM_EMAIL", os.getenv("OTP_FROM_EMAIL", "")).strip()
+        if not sender:
+            current_app.logger.error("Email OTP configuration error: RESEND_FROM_EMAIL is not set")
+            return jsonify({"error": "Email OTP is unavailable; check the server email configuration."}), 503
+        smtp = ("resend", resend_api_key, sender)
+    else:
+        try:
+            smtp = _smtp_settings()
+        except (RuntimeError, ValueError) as error:
+            current_app.logger.error("Email OTP configuration error: %s", error)
+            return jsonify({"error": "Email OTP is unavailable; check the server SMTP configuration."}), 503
 
     now = time.time()
     request_ip = request.remote_addr or "unknown"

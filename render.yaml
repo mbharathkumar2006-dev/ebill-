@@ -13,3 +13,7 @@ services:
         value: 3.13.9
       - key: EBILL_CORS_ORIGINS
         value: https://ebill-seven.vercel.app
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
