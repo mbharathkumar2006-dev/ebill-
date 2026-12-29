@@ -4,9 +4,14 @@ from urllib.parse import urlparse
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from auth import auth_bp
-from billing import billing_bp
-from database import database_backend, init_db, transaction
+try:
+    from .auth import auth_bp
+    from .billing import billing_bp
+    from .database import database_backend, init_db, transaction
+except ImportError:
+    from auth import auth_bp
+    from billing import billing_bp
+    from database import database_backend, init_db, transaction
 
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent

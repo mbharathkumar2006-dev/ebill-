@@ -17,7 +17,10 @@ import jwt
 from flask import Blueprint, current_app, g, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from database import is_integrity_error, transaction
+try:
+    from .database import is_integrity_error, transaction
+except ImportError:
+    from database import is_integrity_error, transaction
 
 
 def _load_local_env():

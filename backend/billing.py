@@ -7,8 +7,12 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 import qrcode
 from flask import Blueprint, Response, current_app, g, jsonify, request
-from auth import jwt_required
-from database import is_integrity_error, transaction
+try:
+    from .auth import jwt_required
+    from .database import is_integrity_error, transaction
+except ImportError:
+    from auth import jwt_required
+    from database import is_integrity_error, transaction
 
 
 billing_bp = Blueprint("billing", __name__)
