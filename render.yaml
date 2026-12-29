@@ -11,3 +11,5 @@ services:
         generateValue: true
       - key: PYTHON_VERSION
         value: 3.13.9
+      - key: EBILL_CORS_ORIGINS
+        value: https://ebill-seven.vercel.app
